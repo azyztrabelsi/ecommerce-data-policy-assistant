@@ -169,3 +169,19 @@ def test_llm_failure_gives_a_clean_failure(monkeypatch):
 def test_empty_question_is_rejected():
     agent, _, _ = make_agent([], [])
     assert agent.ask("   ")["status"] == "failed"
+
+
+
+def test_explainer_is_told_how_many_rows_it_can_see_and_the_currency():
+    big = {**OK_ROWS, "columns": ["n"], "rows": [[i] for i in range(74)], "row_count": 74}
+    agent, _, llm = make_agent([big], ["SELECT n FROM orders", "summary"])
+    agent.ask("list the numbers")
+    explainer_prompt = llm.prompts[-1]
+    assert "first 20 of 74 rows" in explainer_prompt
+    assert "R$" in explainer_prompt
+
+
+def test_sql_prompt_reminds_the_model_of_the_kpi_rules():
+    agent, _, llm = make_agent([OK_ROWS], ["SELECT 1", "ok"])
+    agent.ask("How many orders?")
+    assert "KPI rules" in llm.prompts[0] and "minimum group size" in llm.prompts[0]

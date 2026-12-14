@@ -199,7 +199,8 @@ JOIN products p ON p.product_id = oi.product_id
 JOIN sellers s  ON s.seller_id = oi.seller_id
 LEFT JOIN category_translation t ON t.product_category_name = p.product_category_name;
 
--- Grain: one row per seller.
+-- Grain: one row per seller. Valid orders only (not canceled, not unavailable),
+-- like the seller order volume KPI in docs/kpi_dictionary.md.
 CREATE VIEW v_seller_performance AS
 SELECT oi.seller_id,
        s.seller_state,
@@ -208,7 +209,9 @@ SELECT oi.seller_id,
        SUM(oi.price)               AS items_revenue,
        SUM(oi.freight_value)       AS freight_total
 FROM order_items oi
+JOIN orders o  ON o.order_id = oi.order_id
 JOIN sellers s ON s.seller_id = oi.seller_id
+WHERE o.order_status NOT IN ('canceled', 'unavailable')
 GROUP BY oi.seller_id, s.seller_state;
 
 ANALYZE;

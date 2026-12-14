@@ -28,7 +28,7 @@ def main():
                 question = input("\nQuestion: ")
             except (EOFError, KeyboardInterrupt):
                 break
-            if question.strip().lower() == "/bye":
+            if question.strip().lower() in {"/bye", "/exit", "exit", "quit", "bye"}:
                 break
 
             result = agent.ask(question)

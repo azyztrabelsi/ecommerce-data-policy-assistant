@@ -50,7 +50,9 @@ RELATIONS = {
         "kind": "view",
         "grain": "one row per order item",
         "description": "Best starting point for sales by product category, seller, state or "
-                       "month. Category is already translated to English.",
+                       "month. Category is already translated to English. It contains items "
+                       "of ALL order statuses: for sales amounts add order_status NOT IN "
+                       "('canceled', 'unavailable').",
         "keywords": ["sales", "sale", "revenue", "category", "categories", "product", "products",
                      "item", "items", "price", "freight", "month", "monthly", "seller", "sellers",
                      "best", "top", "selling", "sold"],
@@ -71,8 +73,8 @@ RELATIONS = {
     "v_seller_performance": {
         "kind": "view",
         "grain": "one row per seller",
-        "description": "Seller totals over all statuses: orders, items and revenue. For "
-                       "valid-orders-only figures use v_item_sales instead.",
+        "description": "Seller totals over VALID orders only (canceled and unavailable "
+                       "orders are excluded): orders, items and revenue.",
         "keywords": ["seller", "sellers", "vendor", "performance", "volume", "orders", "revenue",
                      "top", "best"],
         "columns": {
@@ -232,7 +234,12 @@ RELATIONSHIPS = [
 ]
 
 RULES = [
-    "Valid orders for sales KPIs: order_status NOT IN ('canceled', 'unavailable').",
+    "Sales amounts (item sales, revenue, freight) and rankings of sellers or categories use "
+    "valid orders only: add order_status NOT IN ('canceled', 'unavailable'), unless the "
+    "question asks about canceled or unavailable orders or says 'all orders'. Plain order "
+    "counts ('how many orders') include all statuses.",
+    "When ranking groups by an average or a rate (for example average review score by "
+    "category), keep only groups with at least 30 orders (HAVING COUNT(*) >= 30) and say so.",
     "Count customers with COUNT(DISTINCT customer_unique_id), never customer_id.",
     "price, freight_value and payment_value are different amounts: never add them together.",
     "Items, payments and reviews are one-to-many with orders. Aggregate them per order BEFORE "

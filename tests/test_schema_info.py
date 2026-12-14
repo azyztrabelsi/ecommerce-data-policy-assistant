@@ -63,3 +63,9 @@ def test_no_arguments_returns_the_overview_of_everything():
 def test_rules_mention_the_main_data_traps():
     joined = " ".join(RULES)
     assert "canceled" in joined and "customer_unique_id" in joined and "never add" in joined
+
+
+def test_rules_state_the_valid_orders_default_and_the_minimum_group_size():
+    joined = " ".join(RULES)
+    assert "valid orders only" in joined and "at least 30 orders" in joined
+    assert "include all statuses" in joined   # plain order counts are not filtered    
