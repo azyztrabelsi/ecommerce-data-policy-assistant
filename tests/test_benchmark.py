@@ -143,6 +143,7 @@ def test_report_has_summary_per_question_and_failures():
     assert "| Q3 |" in report and "| U1 |" in report
     assert "## Failures" in report and "1258681.34" in report and "1255695.13" in report
     assert "development" in report.lower()
+    assert "Only in the agent's result" in report and "Only in the reference" in report
 
 
 # the question file and the reference file

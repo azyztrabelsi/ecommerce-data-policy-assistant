@@ -109,7 +109,7 @@ def make_record(item, run, model, result, infra_error, reference_rows):
         "status": result["status"], "attempts": result["attempts"],
         "first_attempt_valid": bool(history) and history[0]["error"] is None,
         "sql": result["sql"], "columns": result["columns"],
-        "row_count": result["row_count"], "rows_preview": result["rows"][:5],
+        "row_count": result["row_count"], "rows_preview": result["rows"][:50],
         "answer": result["answer"], "history": history,
     }
     record.update(grade(item, result, reference_rows) if not infra_error
@@ -229,8 +229,14 @@ def build_report(records, model, runs, reference_rows):
         lines.append(f"- Failed runs: {len(bad)} (status {first['status']})")
         lines.append(f"- Agent SQL: `{one_line(first['sql'] or first['answer'])}`")
         if first["type"] == "answerable":
-            lines.append(f"- Agent rows: `{one_line(first['rows_preview'], 200)}`")
+            agent_rows = normalise_rows(first["rows_preview"])
+            wanted_rows = normalise_rows(reference_rows.get(qid, []))
+            only_agent = [row for row in agent_rows if row not in wanted_rows]
+            only_reference = [row for row in wanted_rows if row not in agent_rows]
+            lines.append(f"- Agent rows: `{one_line(first['rows_preview'][:5], 200)}`")
             lines.append(f"- Reference rows: `{one_line(reference_rows.get(qid, [])[:5], 200)}`")
+            lines.append(f"- Only in the agent's result ({len(only_agent)}): `{one_line(only_agent[:5], 300)}`")
+            lines.append(f"- Only in the reference ({len(only_reference)}): `{one_line(only_reference[:5], 300)}`")
         lines.append("")
     return "\n".join(lines)
 
