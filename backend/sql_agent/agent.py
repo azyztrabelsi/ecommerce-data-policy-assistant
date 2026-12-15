@@ -138,9 +138,11 @@ def invoke_with_retry(chain, inputs, attempts=2):
 # 3. The agent
 
 class SqlAgent:
-    def __init__(self, tools, llm=None, answer_llm=None, max_attempts=MAX_ATTEMPTS):
+    def __init__(self, tools, llm=None, answer_llm=None, max_attempts=MAX_ATTEMPTS,
+                 with_explanation=True):
         self.tools = tools
         self.max_attempts = max_attempts
+        self.with_explanation = with_explanation   # False = no answer text (benchmarks)
         llm = llm or ChatGroq(
             groq_api_key=os.getenv("GROQ_API_KEY"), model_name=SQL_MODEL, temperature=0
         )
@@ -195,7 +197,9 @@ class SqlAgent:
         if result["row_count"] == 0:
             return {"status": "empty",
                     "answer": "The query ran correctly but returned no rows, so there is no "
-                              "matching data."}
+                                "matching data."}
+        if not self.with_explanation:
+            return {"status": "ok", "answer": f"{result['row_count']} row(s) returned."}
         try:
             answer = invoke_with_retry(self.answer_chain, {
                 "question": state["question"],

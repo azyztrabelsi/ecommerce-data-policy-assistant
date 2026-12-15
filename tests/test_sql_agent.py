@@ -200,3 +200,10 @@ def test_explainer_may_only_mention_filters_that_are_in_the_sql():
     assert "exactly as they appear" in explainer_prompt
     # the old examples made the model claim filters that were not there
     assert "valid orders only, a minimum" not in explainer_prompt
+
+
+def test_the_explanation_can_be_switched_off():
+    agent, _, llm = make_agent([OK_ROWS], ["SELECT COUNT(*) AS n FROM orders"], with_explanation=False)
+    result = agent.ask("How many orders?")
+    assert result["status"] == "ok" and result["rows"] == [[99441]]
+    assert len(llm.prompts) == 1          # only the SQL was generated    
