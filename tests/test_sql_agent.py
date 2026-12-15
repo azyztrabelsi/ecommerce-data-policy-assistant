@@ -171,7 +171,6 @@ def test_empty_question_is_rejected():
     assert agent.ask("   ")["status"] == "failed"
 
 
-
 def test_explainer_is_told_how_many_rows_it_can_see_and_the_currency():
     big = {**OK_ROWS, "columns": ["n"], "rows": [[i] for i in range(74)], "row_count": 74}
     agent, _, llm = make_agent([big], ["SELECT n FROM orders", "summary"])
@@ -185,3 +184,19 @@ def test_sql_prompt_reminds_the_model_of_the_kpi_rules():
     agent, _, llm = make_agent([OK_ROWS], ["SELECT 1", "ok"])
     agent.ask("How many orders?")
     assert "KPI rules" in llm.prompts[0] and "minimum group size" in llm.prompts[0]
+
+
+def test_sql_prompt_asks_for_a_default_limit_on_ranking_questions():
+    agent, _, llm = make_agent([OK_ROWS], ["SELECT 1", "ok"])
+    agent.ask("Which sellers have the highest order volume?")
+    assert "or 10 if none is given" in llm.prompts[0]
+
+
+def test_explainer_may_only_mention_filters_that_are_in_the_sql():
+    agent, _, llm = make_agent([OK_ROWS], ["SELECT COUNT(*) AS n FROM orders", "ok"])
+    agent.ask("How many orders?")
+    explainer_prompt = llm.prompts[-1]
+    assert "WHERE or HAVING clause" in explainer_prompt
+    assert "exactly as they appear" in explainer_prompt
+    # the old examples made the model claim filters that were not there
+    assert "valid orders only, a minimum" not in explainer_prompt

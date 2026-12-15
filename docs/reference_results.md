@@ -1,6 +1,6 @@
 # Reference results (verified by running the reference SQL)
 
-Generated on 2026-11-28 11:11 from evaluation/reference_sql_bi.sql on the local PostgreSQL Olist database. These results are the ground truth for the Text-to-SQL benchmark.
+Generated on 2026-12-15 09:41 from evaluation/reference_sql_bi.sql on the local PostgreSQL Olist database. These results are the ground truth for the Text-to-SQL benchmark.
 
 ## Q0 Dataset period
 
@@ -114,16 +114,16 @@ ORDER BY avg_review_score DESC, category LIMIT 10;
 
 | category | avg_review_score | orders |
 |---|---|---|
-| books_general_interest | 4.46 | 508 |
+| books_general_interest | 4.50 | 501 |
 | costruction_tools_tools | 4.43 | 94 |
 | books_technical | 4.40 | 257 |
-| food_drink | 4.38 | 226 |
-| luggage_accessories | 4.33 | 1030 |
+| food_drink | 4.40 | 225 |
+| luggage_accessories | 4.34 | 1026 |
 | books_imported | 4.32 | 53 |
 | small_appliances_home_oven_and_coffee | 4.29 | 75 |
-| food | 4.28 | 445 |
-| pet_shop | 4.24 | 1701 |
-| stationery | 4.24 | 2295 |
+| food | 4.28 | 444 |
+| stationery | 4.26 | 2284 |
+| fashion_shoes | 4.25 | 234 |
 
 ## Q7 Monthly item sales (valid orders)
 

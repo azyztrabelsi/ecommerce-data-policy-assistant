@@ -25,7 +25,7 @@ RELATIONS = {
         "grain": "one row per order",
         "description": "Best starting point for order-level questions: status, delivery "
                        "performance, order value and review score, already aggregated "
-                       "so joins cannot inflate totals.",
+                       "so joins cannot inflate totals. Contains ALL order statuses.",
         "keywords": ["order", "orders", "status", "delivery", "delivered", "late", "delay",
                      "days", "state", "customer", "review", "score", "rating", "satisfaction",
                      "payment", "total", "value", "cancel", "canceled", "items"],
@@ -50,9 +50,8 @@ RELATIONS = {
         "kind": "view",
         "grain": "one row per order item",
         "description": "Best starting point for sales by product category, seller, state or "
-                       "month. Category is already translated to English. It contains items "
-                       "of ALL order statuses: for sales amounts add order_status NOT IN "
-                       "('canceled', 'unavailable').",
+                       "month. Category is already translated to English. Contains VALID "
+                       "orders only: canceled and unavailable orders are already excluded.",
         "keywords": ["sales", "sale", "revenue", "category", "categories", "product", "products",
                      "item", "items", "price", "freight", "month", "monthly", "seller", "sellers",
                      "best", "top", "selling", "sold"],
@@ -65,7 +64,7 @@ RELATIONS = {
             "seller_state": "State of the seller.",
             "price": "Item price, without freight.",
             "freight_value": "Freight charged for this item.",
-            "order_status": "Status of the parent order. Exclude canceled and unavailable for sales KPIs.",
+            "order_status": "Status of the parent order (never canceled or unavailable in this view).",
             "order_purchase_timestamp": "When the order was placed.",
             "purchase_month": "Purchase month as text YYYY-MM.",
         },
@@ -235,16 +234,18 @@ RELATIONSHIPS = [
 
 RULES = [
     "Sales amounts (item sales, revenue, freight) and rankings of sellers or categories use "
-    "valid orders only: add order_status NOT IN ('canceled', 'unavailable'), unless the "
-    "question asks about canceled or unavailable orders or says 'all orders'. Plain order "
-    "counts ('how many orders') include all statuses.",
+    "valid orders only. v_item_sales and v_seller_performance already exclude canceled and "
+    "unavailable orders; if you use order_items or orders directly, add order_status NOT IN "
+    "('canceled', 'unavailable'). Plain order counts ('how many orders') include all statuses.",
     "When ranking groups by an average or a rate (for example average review score by "
     "category), keep only groups with at least 30 orders (HAVING COUNT(*) >= 30) and say so.",
     "Count customers with COUNT(DISTINCT customer_unique_id), never customer_id.",
     "price, freight_value and payment_value are different amounts: never add them together.",
     "Items, payments and reviews are one-to-many with orders. Aggregate them per order BEFORE "
     "joining, or use the views, otherwise totals are multiplied.",
-    "Late delivery: use v_order_summary.is_late, only for delivered orders with a delivery date.",
+    "Late delivery rate: only delivered orders that have a delivery date "
+    "(order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL), using "
+    "v_order_summary.is_late.",
     "Average review score by group: first one score per order (v_order_summary.review_score), "
     "then average.",
     "Product category in English: v_item_sales.category.",

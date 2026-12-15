@@ -152,7 +152,7 @@ CREATE INDEX idx_products_category ON products(product_category_name);
 CREATE INDEX idx_customers_unique  ON customers(customer_unique_id);
 
 -- ---------- BI views (each child table is aggregated BEFORE joining) ----------
--- Grain: one row per order.
+-- Grain: one row per order (all statuses).
 CREATE VIEW v_order_summary AS
 SELECT o.order_id,
        c.customer_unique_id,
@@ -180,7 +180,7 @@ LEFT JOIN (SELECT order_id, SUM(payment_value) AS payment_total
 LEFT JOIN (SELECT order_id, ROUND(AVG(review_score), 2) AS review_score
            FROM order_reviews GROUP BY order_id) r ON r.order_id = o.order_id;
 
--- Grain: one row per order item.
+-- Grain: one row per order item, VALID orders only (not canceled, not unavailable).
 CREATE VIEW v_item_sales AS
 SELECT oi.order_id,
        oi.order_item_id,
@@ -197,7 +197,8 @@ FROM order_items oi
 JOIN orders o   ON o.order_id = oi.order_id
 JOIN products p ON p.product_id = oi.product_id
 JOIN sellers s  ON s.seller_id = oi.seller_id
-LEFT JOIN category_translation t ON t.product_category_name = p.product_category_name;
+LEFT JOIN category_translation t ON t.product_category_name = p.product_category_name
+WHERE o.order_status NOT IN ('canceled', 'unavailable');
 
 -- Grain: one row per seller. Valid orders only (not canceled, not unavailable),
 -- like the seller order volume KPI in docs/kpi_dictionary.md.

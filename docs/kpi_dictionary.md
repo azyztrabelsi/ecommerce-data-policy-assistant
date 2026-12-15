@@ -11,7 +11,8 @@ Dataset period: 4 September 2016 to 17 October 2018 (order purchase dates).
 - Child tables (items, payments, reviews) are aggregated per order BEFORE joining.
 - Review score: average per order first, then average across orders.
 - Category: English name, else Portuguese name, else 'unknown' (LEFT JOIN on the translation table).
-- Plain order counts include all statuses. Sales amounts and rankings of sellers or categories use valid orders only. Averages and rates by group need at least 30 orders in the group.
+- Plain order counts include all statuses. Sales amounts and rankings of sellers or categories use valid orders only. Averages and rates by group need at least 30 orders in the group.- The views v_item_sales and v_seller_performance contain valid orders only (not canceled, not unavailable). Average review score by category is computed on valid orders. Ranking questions without a stated number return the top 10.
+- The views v_item_sales and v_seller_performance contain valid orders only (not canceled, not unavailable). Average review score by category is computed on valid orders. Ranking questions without a stated number return the top 10.
 
 ## KPIs and verified values
 | KPI | Definition | Source | Verified value |
