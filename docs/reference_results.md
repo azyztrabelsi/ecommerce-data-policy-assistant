@@ -1,6 +1,6 @@
 # Reference results (verified by running the reference SQL)
 
-Generated on 2026-12-15 09:41 from evaluation/reference_sql_bi.sql on the local PostgreSQL Olist database. These results are the ground truth for the Text-to-SQL benchmark.
+Generated on 2026-12-16 00:37 from evaluation/reference_sql_bi.sql on the local PostgreSQL Olist database. These results are the ground truth for the Text-to-SQL benchmark.
 
 ## Q0 Dataset period
 
@@ -109,7 +109,7 @@ FROM (
     WHERE r.review_score IS NOT NULL
 ) x
 GROUP BY category HAVING COUNT(*) >= 30
-ORDER BY avg_review_score DESC, category LIMIT 10;
+ORDER BY AVG(review_score) DESC, category LIMIT 10;
 ```
 
 | category | avg_review_score | orders |
@@ -123,7 +123,7 @@ ORDER BY avg_review_score DESC, category LIMIT 10;
 | small_appliances_home_oven_and_coffee | 4.29 | 75 |
 | food | 4.28 | 444 |
 | stationery | 4.26 | 2284 |
-| fashion_shoes | 4.25 | 234 |
+| pet_shop | 4.25 | 1697 |
 
 ## Q7 Monthly item sales (valid orders)
 

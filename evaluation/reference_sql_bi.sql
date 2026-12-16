@@ -36,7 +36,7 @@ FROM (
     WHERE r.review_score IS NOT NULL
 ) x
 GROUP BY category HAVING COUNT(*) >= 30
-ORDER BY avg_review_score DESC, category LIMIT 10;
+ORDER BY AVG(review_score) DESC, category LIMIT 10;
 
 -- Q7 Monthly item sales (valid orders)
 SELECT purchase_month, ROUND(SUM(price), 2) AS item_sales

@@ -238,7 +238,10 @@ RULES = [
     "unavailable orders; if you use order_items or orders directly, add order_status NOT IN "
     "('canceled', 'unavailable'). Plain order counts ('how many orders') include all statuses.",
     "When ranking groups by an average or a rate (for example average review score by "
-    "category), keep only groups with at least 30 orders (HAVING COUNT(*) >= 30) and say so.",
+    "category), only count the rows that enter the average: for review scores, filter "
+    "review_score IS NOT NULL BEFORE counting, so the group size is the number of reviewed "
+    "orders. Keep only groups with at least 30 orders (HAVING COUNT(*) >= 30), rank by the "
+    "exact average, and say so.",
     "Count customers with COUNT(DISTINCT customer_unique_id), never customer_id.",
     "price, freight_value and payment_value are different amounts: never add them together.",
     "Items, payments and reviews are one-to-many with orders. Aggregate them per order BEFORE "

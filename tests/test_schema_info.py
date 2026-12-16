@@ -68,4 +68,9 @@ def test_rules_mention_the_main_data_traps():
 def test_rules_state_the_valid_orders_default_and_the_minimum_group_size():
     joined = " ".join(RULES)
     assert "valid orders only" in joined and "at least 30 orders" in joined
-    assert "include all statuses" in joined   # plain order counts are not filtered    
+    assert "include all statuses" in joined   # plain order counts are not filtered
+
+
+def test_rules_define_the_group_size_as_the_rows_that_enter_the_average():
+    joined = " ".join(RULES)
+    assert "review_score IS NOT NULL" in joined and "exact average" in joined
