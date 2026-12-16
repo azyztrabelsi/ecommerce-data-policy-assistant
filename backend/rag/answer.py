@@ -1,5 +1,8 @@
 """Answer policy questions with citations, or abstain.
 
+Used on its own (python -m backend.rag.answer) and by the assistant, which passes its own
+search function (the MCP tool search_policies) and, for hybrid questions, the facts of an order.
+
 Run from the project root:
     python -m backend.rag.answer
 """
@@ -12,8 +15,6 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_groq import ChatGroq
 from pydantic import BaseModel, Field
-
-from backend.rag.retriever import search_policies
 
 load_dotenv()
 
@@ -75,7 +76,9 @@ rewrite_chain = rewrite_prompt | llm | StrOutputParser()
 prompt = ChatPromptTemplate.from_template(
     '''
     You are a customer support assistant.
-    Answer the question using ONLY the policy passages below.
+    Answer the question using ONLY the policy passages below and, when they are given, the
+    order facts. The order facts come from the database and are correct; the policy
+    passages give the rules.
     These policies are simulated capstone material, not real company policies.
 
     Rules:
@@ -84,6 +87,8 @@ prompt = ChatPromptTemplate.from_template(
     - If the passages give rules that depend on a condition the customer did not state
       (for example a number of days), answerable is true: explain each rule and the
       condition it depends on.
+    - If order facts are given, apply the rules to them and say which fact decides the
+      case. Never invent a fact about the order.
     - Keep the answer short and specific (numbers, days, conditions).
     - Do not add facts, steps or consequences that are not written in the passages.
     - In sources, list the chunk_id of every passage you used, copied exactly and
@@ -91,6 +96,9 @@ prompt = ChatPromptTemplate.from_template(
 
     question:
     {question}
+
+    order facts (from the database, or "none"):
+    {facts}
 
     policy passages (each starts with its chunk_id in square brackets):
     {context}
@@ -110,6 +118,12 @@ except Exception:
 
 
 # 3. Helpers
+
+def default_search(query, k=5, category=None):
+    """Search the Qdrant collection directly (loads the embedding models on first use)."""
+    from backend.rag.retriever import search_policies
+    return search_policies(query, k=k, category=category)
+
 
 def invoke_with_fallback(inputs, rounds=2):
     """Try each structured-output method in turn and return (output, method).
@@ -176,8 +190,22 @@ def abstain(question, reason, best_similarity=None, **extra):
 
 # 4. The full flow
 
-def answer_policy_question(question, k=5, category=None):
-    retrieved = search_policies(question, k=k, category=category)
+def answer_policy_question(question, k=5, category=None, search=None, facts=None,
+                           search_text=None):
+    """Answer from the policies.
+
+    search      : function (query, k, category) -> {"best_similarity", "passages"}. Defaults to
+                  a direct Qdrant search; the assistant passes the MCP tool search_policies.
+    facts       : text with the facts of one order (hybrid questions), or None.
+    search_text : text used to search the policies when it differs from the question.
+    """
+    search = search or default_search
+    query = search_text or question
+
+    try:
+        retrieved = search(query, k=k, category=category)
+    except Exception as e:
+        return abstain(question, f"search_error: {str(e)[:120]}")
     best = retrieved["best_similarity"]
 
     # Layer 1: clearly off-topic, do not even call the LLM
@@ -185,16 +213,21 @@ def answer_policy_question(question, k=5, category=None):
         return abstain(question, "low_similarity", best)
 
     # Search again with the rewritten query and merge both result lists
-    rewritten = rewrite_query(question)
+    rewritten = rewrite_query(query)
     passages = retrieved["passages"]
-    if rewritten.lower() != question.lower():
-        extra = search_policies(rewritten, k=k, category=category)
-        passages = merge_passages(passages, extra["passages"], limit=k + 3)
+    if rewritten.lower() != query.lower():
+        try:
+            extra = search(rewritten, k=k, category=category)
+            passages = merge_passages(passages, extra["passages"], limit=k + 3)
+        except Exception:
+            pass   # keep the first results
 
     context = "\n\n".join(f"[{p['chunk_id']}] {p['text']}" for p in passages)
 
     try:
-        output, method = invoke_with_fallback({"question": question, "context": context})
+        output, method = invoke_with_fallback(
+            {"question": question, "facts": facts or "none", "context": context}
+        )
     except Exception as e:
         return abstain(question, f"llm_error: {str(e)[:120]}", best, rewritten_query=rewritten)
 
@@ -235,7 +268,7 @@ if __name__ == "__main__":
 
     while True:
         question = input("\nQuestion: ")
-        if question.lower() == "/bye":
+        if question.strip().lower() in {"/bye", "/exit", "exit", "quit", "bye"}:
             break
 
         result = answer_policy_question(question)
@@ -245,7 +278,7 @@ if __name__ == "__main__":
         for c in result["citations"]:
             print("  source:", c["label"])
         if not result["answerable"]:
-            print(f"  (abstained: {result['reason']}, best similarity {result['best_similarity']:.2f})")
+            print(f"  (abstained: {result['reason']}, best similarity {result['best_similarity']})")
         if result.get("raw_sources") is not None:
             print(f"  [debug] model answer: {result['raw_answer']}")
             print(f"  [debug] model sources: {result['raw_sources']}")

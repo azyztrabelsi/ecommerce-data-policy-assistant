@@ -21,7 +21,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SERVER = StdioServerParameters(
     command=sys.executable, args=["-m", "backend.mcp_server.server"], cwd=PROJECT_ROOT
 )
-EXPECTED_TOOLS = {"explain_schema", "validate_sql", "run_sql", "search_policies"}
+EXPECTED_TOOLS = {"explain_schema", "validate_sql", "run_sql", "search_policies","get_order_details"}
 
 
 def payload(result):

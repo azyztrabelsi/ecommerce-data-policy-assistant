@@ -1,10 +1,11 @@
 """MCP server of the E-Commerce Data and Policy Assistant.
 
 Tools:
-- explain_schema : approved database schema, column descriptions, relationships, KPI rules
-- validate_sql   : check a query for safety without running it
-- run_sql        : validate, then run a read-only SELECT (allow-list, row limit, timeout)
-- search_policies: retrieve policy passages with citations (simulated policies)
+- explain_schema   : approved database schema, column descriptions, relationships, KPI rules
+- validate_sql     : check a query for safety without running it
+- run_sql          : validate, then run a read-only SELECT (allow-list, row limit, timeout)
+- get_order_details: the facts of one historical order (no customer identifier)
+- search_policies  : retrieve policy passages with citations (simulated policies)
 
 Run it (normally a client starts it for you):
     python -m backend.mcp_server.server
@@ -14,6 +15,7 @@ It talks over stdin/stdout, so nothing in this file may print to stdout.
 from mcp.server.mcpserver import MCPServer
 
 from backend.sql_agent.executor import run_sql as execute_sql
+from backend.sql_agent.order_lookup import lookup_order
 from backend.sql_agent.schema_info import explain_schema as describe_schema
 from backend.sql_agent.validator import validate_sql as check_sql
 
@@ -25,8 +27,9 @@ server = MCPServer(
     instructions=(
         "Tools for answering questions about an e-commerce business. "
         "Use explain_schema and run_sql for questions about historical order data (Olist, "
-        "2016-2018). Use search_policies for questions about refund, return, delivery, "
-        "cancellation and payment rules (simulated policies, not real company policies)."
+        "2016-2018). Use get_order_details for the facts of one specific order. Use "
+        "search_policies for questions about refund, return, delivery, cancellation and "
+        "payment rules (simulated policies, not real company policies)."
     ),
 )
 
@@ -64,6 +67,19 @@ def run_sql(sql: str) -> dict:
     to fix the query. Call explain_schema first to learn the tables and columns.
     """
     return execute_sql(sql)
+
+
+@server.tool()
+def get_order_details(order_id: str) -> dict:
+    """Get the facts of ONE historical order from its order ID (32 characters, 0-9 and a-f).
+
+    Returns status, purchase, estimated and delivery dates, days_after_estimate (positive
+    means delivered late, negative means early), item count, item total, freight total,
+    payment total and payment types, review score and customer state. Customer names,
+    identifiers and addresses are never returned. The data is historical (2016-2018), not
+    live tracking. Returns ok false with an error message when the ID is malformed or unknown.
+    """
+    return lookup_order(order_id)
 
 
 @server.tool()
