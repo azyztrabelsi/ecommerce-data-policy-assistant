@@ -109,4 +109,13 @@ def test_rules_state_the_valid_orders_default_and_the_minimum_group_size():
 
 def test_rules_define_the_group_size_as_the_rows_that_enter_the_average():
     joined = " ".join(RULES)
-    assert "review_score IS NOT NULL" in joined and "exact average" in joined
+    assert "review_score IS NOT NULL" in joined and "exact unrounded average" in joined
+
+
+def test_category_review_averages_deduplicate_order_category_rows():
+    joined = " ".join(RULES)
+    assert "DISTINCT order_id, category and review_score" in joined
+    assert "one-row-per-order/category" in joined
+    assert "COUNT(DISTINCT order_id) alone does not prevent" in joined
+    assert "exact unrounded average (not the rounded display alias)" in joined
+    assert "group key ascending" in joined

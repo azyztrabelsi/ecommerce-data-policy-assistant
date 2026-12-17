@@ -242,7 +242,8 @@ RULES = [
     "category), only count the rows that enter the average: for review scores, filter "
     "review_score IS NOT NULL BEFORE counting, so the group size is the number of reviewed "
     "orders. Keep only groups with at least 30 orders (HAVING COUNT(*) >= 30), rank by the "
-    "exact average, and say so.",
+    "exact unrounded average (not the rounded display alias), and break ties with the group "
+    "key ascending.",
     "Count customers with COUNT(DISTINCT customer_unique_id), never customer_id.",
     "price, freight_value and payment_value are different amounts: never add them together.",
     "Items, payments and reviews are one-to-many with orders. Aggregate them per order BEFORE "
@@ -254,8 +255,10 @@ RULES = [
     "(actual delivery date minus estimated date). Never use delivery_days for lateness: "
     "delivery_days measures purchase-to-delivery time. For a threshold such as more than "
     "7 days late, filter days_after_estimate > 7 and include only delivered orders.",
-    "Average review score by group: first one score per order (v_order_summary.review_score), "
-    "then average.",
+    "For average review score by product category, first select DISTINCT order_id, category "
+    "and review_score from v_item_sales joined to v_order_summary, then average the resulting "
+    "one-row-per-order/category scores. COUNT(DISTINCT order_id) alone does not prevent "
+    "multiple items in a category from weighting an average more heavily.",
     "Product category in English: v_item_sales.category.",
     "Only SELECT queries on the tables and views listed here; at most 1000 rows; 5 s timeout.",
 ]

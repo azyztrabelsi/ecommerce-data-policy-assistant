@@ -186,6 +186,21 @@ def test_sql_prompt_reminds_the_model_of_the_kpi_rules():
     assert "KPI rules" in llm.prompts[0] and "minimum group size" in llm.prompts[0]
 
 
+def test_sql_prompt_prevents_item_rows_from_weighting_order_level_averages():
+    agent, _, llm = make_agent([OK_ROWS], ["SELECT 1", "ok"])
+    agent.ask("What are the top product categories by average review score?")
+    assert "deduplicate to one row per order" in llm.prompts[0]
+    assert "COUNT(DISTINCT order_id) alone does not prevent" in llm.prompts[0]
+
+
+def test_sql_prompt_ranks_top_n_by_unrounded_metric_with_a_tie_breaker():
+    agent, _, llm = make_agent([OK_ROWS], ["SELECT 1", "ok"])
+    agent.ask("What are the top 10 categories by average review score?")
+    prompt = " ".join(llm.prompts[0].split())
+    assert "unrounded metric rather than its rounded display alias" in prompt
+    assert "group key ascending as a deterministic tie-breaker" in prompt
+
+
 def test_sql_prompt_distinguishes_delivery_duration_from_lateness():
     agent, _, llm = make_agent([OK_ROWS], ["SELECT 1", "ok"])
     agent.ask("Which orders arrived more than 7 days late?")

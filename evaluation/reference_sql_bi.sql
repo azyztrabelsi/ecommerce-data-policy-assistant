@@ -27,7 +27,7 @@ SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE is_late) / COUNT(*), 2) AS pct_late
 FROM v_order_summary
 WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL;
 
--- Q6 Average review score by category (one score per order and category, min 30 orders)
+-- Q6 Top 10 categories by exact average review score (ties by category ascending, one score per order/category, min 30 reviewed orders)
 SELECT category, ROUND(AVG(review_score), 2) AS avg_review_score, COUNT(*) AS orders
 FROM (
     SELECT DISTINCT s.order_id, s.category, r.review_score

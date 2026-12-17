@@ -55,10 +55,15 @@ sql_prompt = ChatPromptTemplate.from_template(
 - Apply the KPI rules of the schema: which orders count as valid, customer_unique_id,
       one review score per order, the minimum group size for averages and rates, and never
       add price, freight and payment values together.
+- When grouping an order-level metric by an item category, deduplicate to one row per order
+      and category before averaging. COUNT(DISTINCT order_id) alone does not prevent multiple
+      item rows from weighting an average more heavily.
 - For valid-order sales, item, or order-summary questions on v_item_sales or
       v_order_summary, include WHERE order_status NOT IN ('canceled', 'unavailable'). For
       payment-only questions like credit card installments without a valid-order filter,
       query order_payments directly.
+- For grouped top-N results, rank by the unrounded metric rather than its rounded display
+      alias, then use the group key ascending as a deterministic tie-breaker.
 - For lateness, use v_order_summary.days_after_estimate (actual delivery date minus
       estimated delivery date), never delivery_days (purchase to delivery). For a threshold
       such as more than 7 days late, filter days_after_estimate > 7 and include delivered
