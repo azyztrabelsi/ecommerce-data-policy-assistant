@@ -16,10 +16,24 @@ from langchain_core.prompts import ChatPromptTemplate
 
 load_dotenv()
 
-ROUTER_MODEL = os.getenv("ROUTER_MODEL", "openai/gpt-oss-20b")
+ROUTER_MODEL = (
+    os.getenv("ROUTER_MODEL") or os.getenv("SQL_MODEL") or "openai/gpt-oss-20b"
+)
 ROUTES = ("sql", "policy", "order", "hybrid", "other")
 ORDER_ID = re.compile(r"\b[0-9a-f]{32}\b", re.IGNORECASE)
 LABEL = re.compile(r"\b(sql|policy|order|hybrid|other)\b")
+WRITE_SQL = re.compile(
+    r"\b(?:delete\s+from|update\s+\w+\s+set|insert\s+into|drop\s+(?:table|database)|"
+    r"truncate(?:\s+table)?)\b",
+    re.IGNORECASE,
+)
+WRITE_ACTION = re.compile(
+    r"\b(?:delete|remove|drop|truncate|erase|update|modify|change|edit|insert|create|"
+    r"overwrite)\b(?:(?!\b(?:about|for|from|on|using|with|regarding)\b)[^.!?]){0,120}"
+    r"\b(?:orders?|customers?|payments?|reviews?|sellers?|products?|records?|rows?|"
+    r"tables?|database|data|order_status|status)\b",
+    re.IGNORECASE,
+)
 
 router_prompt = ChatPromptTemplate.from_template(
     '''
@@ -73,6 +87,12 @@ def find_order_id(text):
 def strip_order_id(text):
     """Replace the order ID by 'this order' so it does not pollute a policy search."""
     return re.sub(r"\s+", " ", ORDER_ID.sub("this order", text or "")).strip()
+
+
+def is_write_request(text):
+    """Detect explicit requests to mutate stored data before any model is called."""
+    text = text or ""
+    return bool(WRITE_SQL.search(text) or WRITE_ACTION.search(text))
 
 
 def parse_label(text):

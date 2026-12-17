@@ -169,7 +169,9 @@ SELECT o.order_id,
        i.items_total,
        i.freight_total,
        p.payment_total,
-       r.review_score
+       r.review_score,
+       (o.order_delivered_customer_date::date - o.order_estimated_delivery_date::date)
+           AS days_after_estimate
 FROM orders o
 JOIN customers c ON c.customer_id = o.customer_id
 LEFT JOIN (SELECT order_id, COUNT(*) AS item_count,

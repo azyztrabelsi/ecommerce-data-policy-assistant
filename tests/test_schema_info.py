@@ -3,12 +3,23 @@ column types are read live when the database is reachable and skipped otherwise.
 
 Run from the project root:  python -m pytest tests/test_schema_info.py -v
 """
+from pathlib import Path
+
 import pytest
 
 from backend.sql_agent.schema_info import (
     RELATIONS, RULES, explain_schema, select_relations,
 )
 from backend.sql_agent.validator import ALLOWED_RELATIONS
+
+SCHEMA_FILE = Path(__file__).resolve().parents[1] / "backend" / "db" / "schema_core.sql"
+MIGRATION_FILE = (
+    Path(__file__).resolve().parents[1]
+    / "backend"
+    / "db"
+    / "migrations"
+    / "001_add_days_after_estimate.sql"
+)
 
 
 def test_dictionary_covers_exactly_the_allow_list():
@@ -40,8 +51,33 @@ def test_unrelated_question_selects_nothing():
 def test_question_returns_relevant_tables_relationships_and_rules():
     text = explain_schema(question="average delivery time of delivered orders")
     assert "v_order_summary" in text and "delivery_days" in text
+    assert "days_after_estimate" in text
     assert "Relationships:" in text and "Rules:" in text
     assert "customer_unique_id" in text   # the KPI rule about counting customers
+
+
+def test_lateness_rules_distinguish_delivery_duration_from_days_late():
+    joined = " ".join(RULES)
+    assert "days_after_estimate" in joined
+    assert "Never use delivery_days for lateness" in joined
+
+
+def test_order_summary_view_calculates_days_after_estimate():
+    schema = SCHEMA_FILE.read_text(encoding="utf-8")
+    assert (
+        "(o.order_delivered_customer_date::date - o.order_estimated_delivery_date::date)"
+        in schema
+    )
+    assert "AS days_after_estimate" in schema
+
+
+def test_safe_view_migration_appends_days_after_estimate_without_rebuilding_tables():
+    migration = MIGRATION_FILE.read_text(encoding="utf-8")
+    select_list = migration.split("AS\nSELECT", 1)[1].split("\nFROM", 1)[0].strip()
+
+    assert "CREATE OR REPLACE VIEW public.v_order_summary" in migration
+    assert select_list.endswith("AS days_after_estimate")
+    assert "DROP TABLE" not in migration and "TRUNCATE" not in migration
 
 
 def test_table_argument_returns_its_columns():

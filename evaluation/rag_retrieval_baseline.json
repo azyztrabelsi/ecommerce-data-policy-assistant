@@ -1,0 +1,438 @@
+{
+  "dataset": 1,
+  "split": "held_out_test",
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "retrieval": "dense cosine similarity over repository policy PDF chunks",
+  "query_count": 20,
+  "chunk_count": 34,
+  "metrics": {
+    "recall@1": 0.9,
+    "mrr@1": 0.9,
+    "recall@3": 0.9,
+    "mrr@3": 0.9,
+    "recall@5": 0.95,
+    "mrr@5": 0.9099999999999999
+  },
+  "per_question": [
+    {
+      "id": "R01",
+      "question": "After a customer contacts support to cancel, how soon should the cancellation be confirmed?",
+      "relevant_chunk_ids": [
+        "POL-CANCEL-001-CH-002"
+      ],
+      "top_5_chunk_ids": [
+        "POL-CANCEL-001-CH-002",
+        "POL-CANCEL-001-CH-003",
+        "POL-RETURN-001-CH-003",
+        "POL-CANCEL-001-CH-001",
+        "POL-DELIVERY-001-CH-003"
+      ],
+      "first_relevant_rank": 1,
+      "recall@1": 1.0,
+      "mrr@1": 1.0,
+      "recall@3": 1.0,
+      "mrr@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 1.0
+    },
+    {
+      "id": "R02",
+      "question": "If a cancellation happens after payment, which policy determines how the money is returned?",
+      "relevant_chunk_ids": [
+        "POL-CANCEL-001-CH-004"
+      ],
+      "top_5_chunk_ids": [
+        "POL-CANCEL-001-CH-004",
+        "POL-CANCEL-001-CH-003",
+        "POL-CANCEL-001-CH-001",
+        "POL-REFUND-001-CH-002",
+        "POL-CANCEL-001-CH-002"
+      ],
+      "first_relevant_rank": 1,
+      "recall@1": 1.0,
+      "mrr@1": 1.0,
+      "recall@3": 1.0,
+      "mrr@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 1.0
+    },
+    {
+      "id": "R03",
+      "question": "If an order is canceled before payment was made, should the customer be charged?",
+      "relevant_chunk_ids": [
+        "POL-CANCEL-001-CH-004"
+      ],
+      "top_5_chunk_ids": [
+        "POL-CANCEL-001-CH-004",
+        "POL-CANCEL-001-CH-003",
+        "POL-PAYMENT-001-CH-003",
+        "POL-CANCEL-001-CH-001",
+        "POL-PAYMENT-001-CH-006"
+      ],
+      "first_relevant_rank": 1,
+      "recall@1": 1.0,
+      "mrr@1": 1.0,
+      "recall@3": 1.0,
+      "mrr@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 1.0
+    },
+    {
+      "id": "R04",
+      "question": "According to these policies, when is a delivery considered late?",
+      "relevant_chunk_ids": [
+        "POL-DELIVERY-001-CH-001"
+      ],
+      "top_5_chunk_ids": [
+        "POL-DELIVERY-001-CH-001",
+        "POL-DELIVERY-001-CH-003",
+        "POL-DELIVERY-001-CH-004",
+        "POL-FAQ-001-CH-003",
+        "POL-DELIVERY-001-CH-005"
+      ],
+      "first_relevant_rank": 1,
+      "recall@1": 1.0,
+      "mrr@1": 1.0,
+      "recall@3": 1.0,
+      "mrr@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 1.0
+    },
+    {
+      "id": "R05",
+      "question": "At what point in the order process is the estimated delivery date shown?",
+      "relevant_chunk_ids": [
+        "POL-DELIVERY-001-CH-001"
+      ],
+      "top_5_chunk_ids": [
+        "POL-DELIVERY-001-CH-001",
+        "POL-DELIVERY-001-CH-003",
+        "POL-FAQ-001-CH-003",
+        "POL-DELIVERY-001-CH-002",
+        "POL-FAQ-001-CH-004"
+      ],
+      "first_relevant_rank": 1,
+      "recall@1": 1.0,
+      "mrr@1": 1.0,
+      "recall@3": 1.0,
+      "mrr@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 1.0
+    },
+    {
+      "id": "R06",
+      "question": "What proof must a customer provide when reporting a damaged product, and by when?",
+      "relevant_chunk_ids": [
+        "POL-REFUND-001-CH-004"
+      ],
+      "top_5_chunk_ids": [
+        "POL-RETURN-001-CH-002",
+        "POL-FAQ-001-CH-004",
+        "POL-RETURN-001-CH-005",
+        "POL-REFUND-001-CH-003",
+        "POL-REFUND-001-CH-004"
+      ],
+      "first_relevant_rank": 5,
+      "recall@1": 0.0,
+      "mrr@1": 0.0,
+      "recall@3": 0.0,
+      "mrr@3": 0.0,
+      "recall@5": 1.0,
+      "mrr@5": 0.2
+    },
+    {
+      "id": "R07",
+      "question": "May a payment voucher be combined with a different payment method?",
+      "relevant_chunk_ids": [
+        "POL-PAYMENT-001-CH-004"
+      ],
+      "top_5_chunk_ids": [
+        "POL-PAYMENT-001-CH-004",
+        "POL-PAYMENT-001-CH-001",
+        "POL-PAYMENT-001-CH-002",
+        "POL-PAYMENT-001-CH-006",
+        "POL-PAYMENT-001-CH-005"
+      ],
+      "first_relevant_rank": 1,
+      "recall@1": 1.0,
+      "mrr@1": 1.0,
+      "recall@3": 1.0,
+      "mrr@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 1.0
+    },
+    {
+      "id": "R08",
+      "question": "How many attempts are allowed when retrying a failed payment?",
+      "relevant_chunk_ids": [
+        "POL-PAYMENT-001-CH-005"
+      ],
+      "top_5_chunk_ids": [
+        "POL-PAYMENT-001-CH-005",
+        "POL-REFUND-001-CH-002",
+        "POL-DELIVERY-001-CH-005",
+        "POL-PAYMENT-001-CH-002",
+        "POL-PAYMENT-001-CH-006"
+      ],
+      "first_relevant_rank": 1,
+      "recall@1": 1.0,
+      "mrr@1": 1.0,
+      "recall@3": 1.0,
+      "mrr@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 1.0
+    },
+    {
+      "id": "R09",
+      "question": "Are these policies actual Olist rules or simulated?",
+      "relevant_chunk_ids": [
+        "POL-FAQ-001-CH-007"
+      ],
+      "top_5_chunk_ids": [
+        "POL-FAQ-001-CH-007",
+        "POL-PAYMENT-001-CH-001",
+        "POL-CANCEL-001-CH-001",
+        "POL-PAYMENT-001-CH-004",
+        "POL-DELIVERY-001-CH-001"
+      ],
+      "first_relevant_rank": 1,
+      "recall@1": 1.0,
+      "mrr@1": 1.0,
+      "recall@3": 1.0,
+      "mrr@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 1.0
+    },
+    {
+      "id": "R10",
+      "question": "When a refund is paid for a voucher transaction, what form does it take?",
+      "relevant_chunk_ids": [
+        "POL-PAYMENT-001-CH-004"
+      ],
+      "top_5_chunk_ids": [
+        "POL-PAYMENT-001-CH-004",
+        "POL-REFUND-001-CH-006",
+        "POL-CANCEL-001-CH-004",
+        "POL-PAYMENT-001-CH-001",
+        "POL-REFUND-001-CH-002"
+      ],
+      "first_relevant_rank": 1,
+      "recall@1": 1.0,
+      "mrr@1": 1.0,
+      "recall@3": 1.0,
+      "mrr@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 1.0
+    },
+    {
+      "id": "R11",
+      "question": "At what stage is an order created in relation to payment approval?",
+      "relevant_chunk_ids": [
+        "POL-PAYMENT-001-CH-005"
+      ],
+      "top_5_chunk_ids": [
+        "POL-PAYMENT-001-CH-005",
+        "POL-PAYMENT-001-CH-001",
+        "POL-PAYMENT-001-CH-002",
+        "POL-RETURN-001-CH-003",
+        "POL-DELIVERY-001-CH-002"
+      ],
+      "first_relevant_rank": 1,
+      "recall@1": 1.0,
+      "mrr@1": 1.0,
+      "recall@3": 1.0,
+      "mrr@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 1.0
+    },
+    {
+      "id": "R12",
+      "question": "Can a perishable food item be refunded after delivery if it arrived undamaged?",
+      "relevant_chunk_ids": [
+        "POL-REFUND-001-CH-003"
+      ],
+      "top_5_chunk_ids": [
+        "POL-REFUND-001-CH-003",
+        "POL-RETURN-001-CH-005",
+        "POL-REFUND-001-CH-004",
+        "POL-RETURN-001-CH-001",
+        "POL-RETURN-001-CH-002"
+      ],
+      "first_relevant_rank": 1,
+      "recall@1": 1.0,
+      "mrr@1": 1.0,
+      "recall@3": 1.0,
+      "mrr@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 1.0
+    },
+    {
+      "id": "R13",
+      "question": "Can a customer receive a refund for an item they damaged themselves?",
+      "relevant_chunk_ids": [
+        "POL-REFUND-001-CH-003"
+      ],
+      "top_5_chunk_ids": [
+        "POL-REFUND-001-CH-003",
+        "POL-REFUND-001-CH-002",
+        "POL-REFUND-001-CH-004",
+        "POL-RETURN-001-CH-005",
+        "POL-RETURN-001-CH-002"
+      ],
+      "first_relevant_rank": 1,
+      "recall@1": 1.0,
+      "mrr@1": 1.0,
+      "recall@3": 1.0,
+      "mrr@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 1.0
+    },
+    {
+      "id": "R14",
+      "question": "What is the stated purpose of the refund policy?",
+      "relevant_chunk_ids": [
+        "POL-REFUND-001-CH-001"
+      ],
+      "top_5_chunk_ids": [
+        "POL-REFUND-001-CH-001",
+        "POL-REFUND-001-CH-002",
+        "POL-CANCEL-001-CH-004",
+        "POL-REFUND-001-CH-005",
+        "POL-REFUND-001-CH-003"
+      ],
+      "first_relevant_rank": 1,
+      "recall@1": 1.0,
+      "mrr@1": 1.0,
+      "recall@3": 1.0,
+      "mrr@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 1.0
+    },
+    {
+      "id": "R15",
+      "question": "What condition must a returned item meet regarding use, packaging, and accessories?",
+      "relevant_chunk_ids": [
+        "POL-RETURN-001-CH-002"
+      ],
+      "top_5_chunk_ids": [
+        "POL-RETURN-001-CH-002",
+        "POL-RETURN-001-CH-005",
+        "POL-RETURN-001-CH-001",
+        "POL-REFUND-001-CH-003",
+        "POL-REFUND-001-CH-002"
+      ],
+      "first_relevant_rank": 1,
+      "recall@1": 1.0,
+      "mrr@1": 1.0,
+      "recall@3": 1.0,
+      "mrr@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 1.0
+    },
+    {
+      "id": "R16",
+      "question": "Who cannot return an item because of damage, according to the item-condition rules?",
+      "relevant_chunk_ids": [
+        "POL-RETURN-001-CH-002"
+      ],
+      "top_5_chunk_ids": [
+        "POL-RETURN-001-CH-002",
+        "POL-RETURN-001-CH-005",
+        "POL-REFUND-001-CH-003",
+        "POL-RETURN-001-CH-001",
+        "POL-REFUND-001-CH-002"
+      ],
+      "first_relevant_rank": 1,
+      "recall@1": 1.0,
+      "mrr@1": 1.0,
+      "recall@3": 1.0,
+      "mrr@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 1.0
+    },
+    {
+      "id": "R17",
+      "question": "What information should be included when contacting support to start a return?",
+      "relevant_chunk_ids": [
+        "POL-RETURN-001-CH-003"
+      ],
+      "top_5_chunk_ids": [
+        "POL-RETURN-001-CH-003",
+        "POL-RETURN-001-CH-002",
+        "POL-RETURN-001-CH-001",
+        "POL-RETURN-001-CH-004",
+        "POL-FAQ-001-CH-002"
+      ],
+      "first_relevant_rank": 1,
+      "recall@1": 1.0,
+      "mrr@1": 1.0,
+      "recall@3": 1.0,
+      "mrr@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 1.0
+    },
+    {
+      "id": "R18",
+      "question": "After a return is approved, what are the deadlines for sending the item and for seller inspection?",
+      "relevant_chunk_ids": [
+        "POL-RETURN-001-CH-003"
+      ],
+      "top_5_chunk_ids": [
+        "POL-RETURN-001-CH-003",
+        "POL-RETURN-001-CH-001",
+        "POL-FAQ-001-CH-004",
+        "POL-REFUND-001-CH-004",
+        "POL-DELIVERY-001-CH-004"
+      ],
+      "first_relevant_rank": 1,
+      "recall@1": 1.0,
+      "mrr@1": 1.0,
+      "recall@3": 1.0,
+      "mrr@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 1.0
+    },
+    {
+      "id": "R19",
+      "question": "Who covers shipping costs when a return is due to a defect rather than a change of mind?",
+      "relevant_chunk_ids": [
+        "POL-RETURN-001-CH-004"
+      ],
+      "top_5_chunk_ids": [
+        "POL-RETURN-001-CH-004",
+        "POL-REFUND-001-CH-005",
+        "POL-DELIVERY-001-CH-004",
+        "POL-RETURN-001-CH-001",
+        "POL-RETURN-001-CH-003"
+      ],
+      "first_relevant_rank": 1,
+      "recall@1": 1.0,
+      "mrr@1": 1.0,
+      "recall@3": 1.0,
+      "mrr@3": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 1.0
+    },
+    {
+      "id": "R20",
+      "question": "If an order has not been delivered yet, which process should the customer follow instead of returning it?",
+      "relevant_chunk_ids": [
+        "POL-RETURN-001-CH-005"
+      ],
+      "top_5_chunk_ids": [
+        "POL-RETURN-001-CH-003",
+        "POL-RETURN-001-CH-001",
+        "POL-FAQ-001-CH-003",
+        "POL-DELIVERY-001-CH-003",
+        "POL-FAQ-001-CH-004"
+      ],
+      "first_relevant_rank": null,
+      "recall@1": 0.0,
+      "mrr@1": 0.0,
+      "recall@3": 0.0,
+      "mrr@3": 0.0,
+      "recall@5": 0.0,
+      "mrr@5": 0.0
+    }
+  ]
+}

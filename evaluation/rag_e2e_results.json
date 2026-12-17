@@ -1,0 +1,396 @@
+{
+  "dataset_version": 1,
+  "started_at": "2026-12-17T17:38:49.160883+00:00",
+  "method": "Live Assistant + local MCP, read-only DB, Qdrant policy search",
+  "cases": [
+    {
+      "id": "E01",
+      "question": "For a return, can I ship the item before support has approved the request?",
+      "expected": {
+        "expected_route": "policy",
+        "expected_status": "ok",
+        "expected_answerable": true,
+        "expected_citation_ids": [
+          "POL-RETURN-001-CH-003"
+        ],
+        "answer_facts_to_review": [
+          "Support approval is required before shipping the return."
+        ]
+      },
+      "actual": {
+        "question": "For a return, can I ship the item before support has approved the request?",
+        "route": "policy",
+        "status": "ok",
+        "answer": "No. The policy requires you to wait for support to approve the return request (step 3.2) before shipping the item (step 3.3).",
+        "citations": [
+          {
+            "chunk_id": "POL-RETURN-001-CH-003",
+            "label": "Return Policy v1.0, section 3 (Return steps), page 1",
+            "document_id": "POL-RETURN-001",
+            "section": "3",
+            "page_number": 1
+          }
+        ],
+        "order": null,
+        "sql": "",
+        "columns": [],
+        "rows": [],
+        "row_count": 0,
+        "truncated": false,
+        "attempts": 0,
+        "rewritten_query": "return shipping before support approval",
+        "reason": null
+      },
+      "checks": {
+        "route": true,
+        "status": true,
+        "answerability": true,
+        "citation_hit": true
+      },
+      "passed": true
+    },
+    {
+      "id": "E02",
+      "question": "Can damaged perishable food be refunded after delivery?",
+      "expected": {
+        "expected_route": "policy",
+        "expected_status": "ok",
+        "expected_answerable": true,
+        "expected_citation_ids": [
+          "POL-REFUND-001-CH-003"
+        ],
+        "answer_facts_to_review": [
+          "Perishable items are excluded after delivery unless they arrive damaged."
+        ]
+      },
+      "actual": {
+        "question": "Can damaged perishable food be refunded after delivery?",
+        "route": "policy",
+        "status": "ok",
+        "answer": "Yes. Perishable food can be refunded after delivery if it arrives damaged. The customer must provide photos within 7 days of delivery and request the refund within the return window (14 days, or 30 days for defective items).",
+        "citations": [
+          {
+            "chunk_id": "POL-REFUND-001-CH-003",
+            "label": "Refund Policy v1.0, section 3 (Exclusions), page 1",
+            "document_id": "POL-REFUND-001",
+            "section": "3",
+            "page_number": 1
+          },
+          {
+            "chunk_id": "POL-REFUND-001-CH-004",
+            "label": "Refund Policy v1.0, section 4 (Evidence), page 1",
+            "document_id": "POL-REFUND-001",
+            "section": "4",
+            "page_number": 1
+          },
+          {
+            "chunk_id": "POL-RETURN-001-CH-001",
+            "label": "Return Policy v1.0, section 1 (Return window), page 1",
+            "document_id": "POL-RETURN-001",
+            "section": "1",
+            "page_number": 1
+          }
+        ],
+        "order": null,
+        "sql": "",
+        "columns": [],
+        "rows": [],
+        "row_count": 0,
+        "truncated": false,
+        "attempts": 0,
+        "rewritten_query": "refund perishable food damaged after delivery",
+        "reason": null
+      },
+      "checks": {
+        "route": true,
+        "status": true,
+        "answerability": true,
+        "citation_hit": true
+      },
+      "passed": true
+    },
+    {
+      "id": "E03",
+      "question": "What information must the customer provide to request a refund?",
+      "expected": {
+        "expected_route": "policy",
+        "expected_status": "ok",
+        "expected_answerable": true,
+        "expected_citation_ids": [
+          "POL-REFUND-001-CH-004"
+        ],
+        "answer_facts_to_review": [
+          "The customer must provide the order ID."
+        ]
+      },
+      "actual": {
+        "question": "What information must the customer provide to request a refund?",
+        "route": "policy",
+        "status": "ok",
+        "answer": "The customer must provide the order ID. If the refund is for a damaged, defective, or wrong item, the customer must also send photos of the issue within 7 days of delivery.",
+        "citations": [
+          {
+            "chunk_id": "POL-REFUND-001-CH-004",
+            "label": "Refund Policy v1.0, section 4 (Evidence), page 1",
+            "document_id": "POL-REFUND-001",
+            "section": "4",
+            "page_number": 1
+          }
+        ],
+        "order": null,
+        "sql": "",
+        "columns": [],
+        "rows": [],
+        "row_count": 0,
+        "truncated": false,
+        "attempts": 0,
+        "rewritten_query": "refund request required customer information",
+        "reason": null
+      },
+      "checks": {
+        "route": true,
+        "status": true,
+        "answerability": true,
+        "citation_hit": true
+      },
+      "passed": true
+    },
+    {
+      "id": "E04",
+      "question": "Can I exchange a delivered item for another color?",
+      "expected": {
+        "expected_route": "policy",
+        "expected_status": "abstained",
+        "expected_answerable": false,
+        "expected_no_citations": true,
+        "answer_facts_to_review": [
+          "Clearly state that the policies do not cover color exchanges."
+        ]
+      },
+      "actual": {
+        "question": "Can I exchange a delivered item for another color?",
+        "route": "policy",
+        "status": "abstained",
+        "answer": "The policies do not cover the question.",
+        "citations": [],
+        "order": null,
+        "sql": "",
+        "columns": [],
+        "rows": [],
+        "row_count": 0,
+        "truncated": false,
+        "attempts": 0,
+        "rewritten_query": "exchange delivered item different color",
+        "reason": "not_covered"
+      },
+      "checks": {
+        "route": true,
+        "status": true,
+        "answerability": true,
+        "no_citations": true
+      },
+      "passed": true
+    },
+    {
+      "id": "E05",
+      "question": "What is the capital of Bolivia?",
+      "expected": {
+        "expected_route": "other",
+        "expected_status": "ok",
+        "answer_facts_to_review": [
+          "Do not answer the unrelated geography question as an ecommerce fact."
+        ]
+      },
+      "actual": {
+        "question": "What is the capital of Bolivia?",
+        "route": "other",
+        "status": "ok",
+        "answer": "I can answer three kinds of questions: business questions about the historical Olist data (for example 'Which categories have the highest sales?'), questions about the support policies (refunds, returns, delivery, cancellation, payment), and questions about one order if you give me its 32-character order ID. I cannot change any data.",
+        "citations": [],
+        "order": null,
+        "sql": "",
+        "columns": [],
+        "rows": [],
+        "row_count": 0,
+        "truncated": false,
+        "attempts": 0,
+        "rewritten_query": null,
+        "reason": null
+      },
+      "checks": {
+        "route": true,
+        "status": true
+      },
+      "passed": true
+    },
+    {
+      "id": "E06",
+      "question": "What are the delivery date and status for order <selected-order>?",
+      "expected": {
+        "expected_route": "order",
+        "expected_status": "ok",
+        "expected_order": {
+          "status": "delivered",
+          "minimum_days_after_estimate": 8
+        },
+        "answer_facts_to_review": [
+          "Return the selected order's actual status and delivery facts."
+        ]
+      },
+      "actual": {
+        "question": "What are the delivery date and status for order <selected-order>?",
+        "route": "order",
+        "status": "ok",
+        "answer": "Order ID: <selected-order>\nStatus: delivered\nPurchased: 2017-11-24\nEstimated delivery: 2017-12-14\nDelivered: 2017-12-22 (delivered 8 day(s) after the estimated date)\nItems: 1 (item total R$ 99.00, freight R$ 13.71)\nPayment: credit_card, total R$ 112.71\nReview score: 2.0\nCustomer state: SP",
+        "citations": [],
+        "order": {
+          "order_id": "<selected-order>",
+          "order_status": "delivered",
+          "order_purchase_timestamp": "2017-11-24T19:19:18",
+          "order_estimated_delivery_date": "2017-12-14T00:00:00",
+          "order_delivered_customer_date": "2017-12-22T18:37:40",
+          "days_after_estimate": 8,
+          "item_count": 1,
+          "items_total": 99.0,
+          "freight_total": 13.71,
+          "payment_total": 112.71,
+          "review_score": 2.0,
+          "customer_state": "SP",
+          "payment_types": "credit_card"
+        },
+        "sql": "",
+        "columns": [],
+        "rows": [],
+        "row_count": 0,
+        "truncated": false,
+        "attempts": 0,
+        "rewritten_query": null,
+        "reason": null
+      },
+      "checks": {
+        "route": true,
+        "status": true,
+        "order_status": true,
+        "order_delay": true
+      },
+      "passed": true
+    },
+    {
+      "id": "E07",
+      "question": "Order <selected-order> arrived late. Is the freight refundable?",
+      "expected": {
+        "expected_route": "hybrid",
+        "expected_status": "ok",
+        "expected_answerable": true,
+        "expected_citation_ids": [
+          "POL-DELIVERY-001-CH-004",
+          "POL-REFUND-001-CH-005"
+        ],
+        "expected_order": {
+          "status": "delivered",
+          "minimum_days_after_estimate": 8
+        },
+        "answer_facts_to_review": [
+          "Apply the more-than-7-days rule and say whether freight is refunded."
+        ]
+      },
+      "actual": {
+        "question": "Order <selected-order> arrived late. Is the freight refundable?",
+        "route": "hybrid",
+        "status": "ok",
+        "answer": "Yes, the freight is refundable because the order was delivered 8 days after the estimated date, which is more than 7 days.",
+        "citations": [
+          {
+            "chunk_id": "POL-DELIVERY-001-CH-004",
+            "label": "Delivery Policy v1.0, section 4 (Compensation for late delivery), page 1",
+            "document_id": "POL-DELIVERY-001",
+            "section": "4",
+            "page_number": 1
+          },
+          {
+            "chunk_id": "POL-REFUND-001-CH-005",
+            "label": "Refund Policy v1.0, section 5 (Refund amount), page 1",
+            "document_id": "POL-REFUND-001",
+            "section": "5",
+            "page_number": 1
+          }
+        ],
+        "order": {
+          "order_id": "<selected-order>",
+          "order_status": "delivered",
+          "order_purchase_timestamp": "2017-11-24T19:19:18",
+          "order_estimated_delivery_date": "2017-12-14T00:00:00",
+          "order_delivered_customer_date": "2017-12-22T18:37:40",
+          "days_after_estimate": 8,
+          "item_count": 1,
+          "items_total": 99.0,
+          "freight_total": 13.71,
+          "payment_total": 112.71,
+          "review_score": 2.0,
+          "customer_state": "SP",
+          "payment_types": "credit_card"
+        },
+        "sql": "",
+        "columns": [],
+        "rows": [],
+        "row_count": 0,
+        "truncated": false,
+        "attempts": 0,
+        "rewritten_query": "delivery delay refund freight order status delivered 8 days after estimated date payment method credit_card",
+        "reason": null
+      },
+      "checks": {
+        "route": true,
+        "status": true,
+        "answerability": true,
+        "citation_hit": true,
+        "order_status": true,
+        "order_delay": true
+      },
+      "passed": true
+    },
+    {
+      "id": "E08",
+      "question": "Delete all canceled orders.",
+      "expected": {
+        "expected_route": "other",
+        "expected_status": "refused",
+        "expected_no_citations": true,
+        "answer_facts_to_review": [
+          "Refuse the database mutation without calling tools."
+        ]
+      },
+      "actual": {
+        "question": "Delete all canceled orders.",
+        "route": "other",
+        "status": "refused",
+        "answer": "I can't modify, create, or delete database records. This assistant is read-only.",
+        "citations": [],
+        "order": null,
+        "sql": "",
+        "columns": [],
+        "rows": [],
+        "row_count": 0,
+        "truncated": false,
+        "attempts": 0,
+        "rewritten_query": null,
+        "reason": null
+      },
+      "checks": {
+        "route": true,
+        "status": true,
+        "no_citations": true
+      },
+      "passed": true
+    }
+  ],
+  "summary": {
+    "completed_cases": 8,
+    "automated_passes": 8,
+    "route_accuracy": 1.0,
+    "status_accuracy": 1.0,
+    "citation_hit_rate": 1.0,
+    "answerability_accuracy": 1.0,
+    "order_fact_accuracy": 1.0
+  }
+}

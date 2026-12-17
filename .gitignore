@@ -4,11 +4,13 @@
 # Data (never commit the raw dataset)
 data/raw/
 *.csv
+data/policies_uploaded/
 
 # Vector store and models
 chroma_db/
 *.pt
 *.safetensors
+/training/output/
 
 # Python
 __pycache__/

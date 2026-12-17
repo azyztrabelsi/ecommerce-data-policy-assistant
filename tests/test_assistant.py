@@ -7,7 +7,8 @@ import pytest
 from langchain_core.runnables import RunnableLambda
 
 from backend.assistant.assistant import (
-    HELP_TEXT, NEEDS_ORDER_ID, Assistant, describe_order, make_mcp_search, order_search_hint,
+    HELP_TEXT, NEEDS_ORDER_ID, READ_ONLY_REFUSAL, Assistant, describe_order,
+    make_mcp_search, order_search_hint,
 )
 
 ORDER_ID = "e481f51cbdc54678b7cc49136f2d6af7"
@@ -184,6 +185,19 @@ def test_other_messages_get_the_help_text_and_nothing_is_called():
     assert tools.calls == [] and not sql.questions and not answer.calls
 
 
+def test_write_requests_are_refused_before_calling_the_router_or_tools():
+    calls = []
+    router = RunnableLambda(lambda inputs: calls.append(inputs) or "other")
+    tools, sql, answer = FakeTools(), FakeSqlAgent(), FakeAnswer()
+    assistant = Assistant(tools, router_chain=router, sql_agent=sql, answer_fn=answer)
+
+    result = assistant.ask("Delete all canceled orders")
+
+    assert result["status"] == "refused" and result["answer"] == READ_ONLY_REFUSAL
+    assert result["route"] == "other"
+    assert calls == [] and tools.calls == [] and sql.questions == [] and answer.calls == []
+
+
 def test_a_router_failure_gives_a_clean_message(monkeypatch):
     monkeypatch.setattr("backend.assistant.router.time.sleep", lambda s: None)
 
@@ -191,6 +205,7 @@ def test_a_router_failure_gives_a_clean_message(monkeypatch):
         raise RuntimeError("groq down")
     assistant, *_ = make_assistant(broken)
     result = assistant.ask("How many orders?")
+    assert result["route"] == "error"
     assert result["status"] == "failed" and "groq down" in result["answer"]
 
 

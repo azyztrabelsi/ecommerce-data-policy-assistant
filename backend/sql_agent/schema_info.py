@@ -37,7 +37,8 @@ RELATIONS = {
             "order_purchase_timestamp": "When the order was placed.",
             "order_delivered_customer_date": "When the customer received it (NULL if not delivered).",
             "order_estimated_delivery_date": "Delivery date promised at purchase.",
-            "delivery_days": "Days between purchase and delivery (NULL if not delivered).",
+            "delivery_days": "Days between purchase and delivery (NULL if not delivered); this is not lateness.",
+            "days_after_estimate": "Days from estimated to actual delivery: positive is late, negative is early; NULL if either date is missing.",
             "is_late": "True if delivered after the estimated date, NULL if not delivered.",
             "item_count": "Number of items in the order (NULL if the order has no items).",
             "items_total": "Sum of item prices of the order, without freight.",
@@ -249,6 +250,10 @@ RULES = [
     "Late delivery rate: only delivered orders that have a delivery date "
     "(order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL), using "
     "v_order_summary.is_late.",
+    "For how many days an order was late or early, use v_order_summary.days_after_estimate "
+    "(actual delivery date minus estimated date). Never use delivery_days for lateness: "
+    "delivery_days measures purchase-to-delivery time. For a threshold such as more than "
+    "7 days late, filter days_after_estimate > 7 and include only delivered orders.",
     "Average review score by group: first one score per order (v_order_summary.review_score), "
     "then average.",
     "Product category in English: v_item_sales.category.",

@@ -1,0 +1,91 @@
+{
+  "dataset_version": 1,
+  "split": "train",
+  "objective": "Each query is paired with one relevant policy chunk; other chunks in the same batch act as negatives.",
+  "pairs": [
+    {
+      "query": "Which order statuses allow a customer to cancel without a fee?",
+      "positive_chunk_id": "POL-CANCEL-001-CH-001"
+    },
+    {
+      "query": "What does the policy say should happen when the seller has no stock for an item?",
+      "positive_chunk_id": "POL-CANCEL-001-CH-003"
+    },
+    {
+      "query": "What does the processing status mean in the order lifecycle?",
+      "positive_chunk_id": "POL-DELIVERY-001-CH-002"
+    },
+    {
+      "query": "After how many days without delivery is an order considered lost, and what options does the customer get?",
+      "positive_chunk_id": "POL-DELIVERY-001-CH-003"
+    },
+    {
+      "query": "Does the policy compensate a delivery that is no more than seven days late?",
+      "positive_chunk_id": "POL-DELIVERY-001-CH-004"
+    },
+    {
+      "query": "What happens after the carrier has made two unsuccessful delivery attempts?",
+      "positive_chunk_id": "POL-DELIVERY-001-CH-005"
+    },
+    {
+      "query": "How long can a refund take according to the support FAQ?",
+      "positive_chunk_id": "POL-FAQ-001-CH-001"
+    },
+    {
+      "query": "Why would an order have unavailable status, and what happens next?",
+      "positive_chunk_id": "POL-FAQ-001-CH-002"
+    },
+    {
+      "query": "Which action does support take when a delivery delay goes beyond five days?",
+      "positive_chunk_id": "POL-FAQ-001-CH-003"
+    },
+    {
+      "query": "How long does a customer have to report a wrong or defective product?",
+      "positive_chunk_id": "POL-FAQ-001-CH-004"
+    },
+    {
+      "query": "What should a customer do if they need to correct the delivery address after ordering?",
+      "positive_chunk_id": "POL-FAQ-001-CH-005"
+    },
+    {
+      "query": "How quickly should a supervisor respond to a case escalated by the support agent?",
+      "positive_chunk_id": "POL-FAQ-001-CH-006"
+    },
+    {
+      "query": "Which payment types can customers use under the payment rules?",
+      "positive_chunk_id": "POL-PAYMENT-001-CH-001"
+    },
+    {
+      "query": "What is the minimum value for a credit card installment?",
+      "positive_chunk_id": "POL-PAYMENT-001-CH-002"
+    },
+    {
+      "query": "How many days does a boleto remain valid?",
+      "positive_chunk_id": "POL-PAYMENT-001-CH-003"
+    },
+    {
+      "query": "How should support handle two charges made for one order?",
+      "positive_chunk_id": "POL-PAYMENT-001-CH-006"
+    },
+    {
+      "query": "When can a delivered purchase qualify for a refund?",
+      "positive_chunk_id": "POL-REFUND-001-CH-002"
+    },
+    {
+      "query": "Which parts of an order's cost can the refund cover?",
+      "positive_chunk_id": "POL-REFUND-001-CH-005"
+    },
+    {
+      "query": "How many business days does a refund take for each payment method?",
+      "positive_chunk_id": "POL-REFUND-001-CH-006"
+    },
+    {
+      "query": "What should the customer do when a refund is still missing after the stated processing time?",
+      "positive_chunk_id": "POL-REFUND-001-CH-007"
+    },
+    {
+      "query": "How long is the regular return window compared with the window for a defective item?",
+      "positive_chunk_id": "POL-RETURN-001-CH-001"
+    }
+  ]
+}

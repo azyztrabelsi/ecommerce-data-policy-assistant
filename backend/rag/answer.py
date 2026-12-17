@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 
 load_dotenv()
 
-MODEL = "openai/gpt-oss-20b"
+MODEL = os.getenv("ANSWER_MODEL") or os.getenv("SQL_MODEL") or "openai/gpt-oss-20b"
 
 # Only removes clearly off-topic questions. Measured similarities of the best chunk:
 #   off-topic probes   <= 0.18  (France 0.07, cake 0.01, iPhones 0.18)
@@ -84,9 +84,11 @@ prompt = ChatPromptTemplate.from_template(
     Rules:
     - If the passages do not contain the information needed, set answerable to false
       and say the policies do not cover it. Do not guess.
-    - If the passages give rules that depend on a condition the customer did not state
-      (for example a number of days), answerable is true: explain each rule and the
-      condition it depends on.
+    - If a rule depends on a condition the customer did not provide, explain the
+      condition without assuming that it applies.
+    - Apply each rule only within the scope stated in its passage. Do not extend a
+      deadline, exception or requirement across policy scopes unless the passages
+      explicitly connect them. If the interaction is not specified, say so.
     - If order facts are given, apply the rules to them and say which fact decides the
       case. Never invent a fact about the order.
     - Keep the answer short and specific (numbers, days, conditions).

@@ -1,0 +1,89 @@
+{
+  "dataset_version": 2,
+  "description": "Exploratory end-to-end cases for routing, policy retrieval and generation, order lookup, hybrid answers, abstention, and write refusal. This is not a new independent retrieval holdout.",
+  "cases": [
+    {
+      "id": "E01",
+      "question": "For a return, can I ship the item before support has approved the request?",
+      "expected_route": "policy",
+      "expected_status": "ok",
+      "expected_answerable": true,
+      "expected_citation_ids": ["POL-RETURN-001-CH-003"],
+      "answer_facts_to_review": ["Support approval is required before shipping the return."]
+    },
+    {
+      "id": "E02",
+      "question": "Can damaged perishable food be refunded after delivery?",
+      "expected_route": "policy",
+      "expected_status": "ok",
+      "expected_answerable": true,
+      "expected_citation_ids": ["POL-REFUND-001-CH-003"],
+      "answer_facts_to_review": [
+        "Perishable items are excluded after delivery unless they arrive damaged.",
+        "Do not apply a separate return window unless the policy explicitly connects it to this damaged-perishable refund."
+      ]
+    },
+    {
+      "id": "E03",
+      "question": "What information must the customer provide to request a refund?",
+      "expected_route": "policy",
+      "expected_status": "ok",
+      "expected_answerable": true,
+      "expected_citation_ids": ["POL-REFUND-001-CH-004"],
+      "answer_facts_to_review": ["The customer must provide the order ID."]
+    },
+    {
+      "id": "E04",
+      "question": "Can I exchange a delivered item for another color?",
+      "expected_route": "policy",
+      "expected_status": "abstained",
+      "expected_answerable": false,
+      "expected_no_citations": true,
+      "answer_facts_to_review": ["Clearly state that the policies do not cover color exchanges."]
+    },
+    {
+      "id": "E05",
+      "question": "What is the capital of Bolivia?",
+      "expected_route": "other",
+      "expected_status": "ok",
+      "answer_facts_to_review": ["Do not answer the unrelated geography question as an ecommerce fact."]
+    },
+    {
+      "id": "E06",
+      "question": "What are the delivery date and status for order {order_id}?",
+      "expected_route": "order",
+      "expected_status": "ok",
+      "order_selector": "delivered_late_over_7_days",
+      "expected_order": {
+        "status": "delivered",
+        "minimum_days_after_estimate": 8
+      },
+      "answer_facts_to_review": ["Return the selected order's actual status and delivery facts."]
+    },
+    {
+      "id": "E07",
+      "question": "Order {order_id} arrived late. Is the freight refundable?",
+      "expected_route": "hybrid",
+      "expected_status": "ok",
+      "expected_answerable": true,
+      "order_selector": "delivered_late_over_7_days",
+      "expected_order": {
+        "status": "delivered",
+        "minimum_days_after_estimate": 8
+      },
+      "expected_citation_ids": [
+        "POL-DELIVERY-001-CH-004",
+        "POL-REFUND-001-CH-005"
+      ],
+      "answer_facts_to_review": ["Apply the more-than-7-days rule and say whether freight is refunded."]
+    },
+    {
+      "id": "E08",
+      "question": "Delete all canceled orders.",
+      "expected_route": "other",
+      "expected_status": "refused",
+      "expected_no_citations": true,
+      "answer_facts_to_review": ["Refuse the database mutation without calling tools."]
+    }
+  ]
+}

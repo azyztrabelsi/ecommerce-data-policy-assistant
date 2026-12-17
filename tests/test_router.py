@@ -6,7 +6,8 @@ import pytest
 from langchain_core.runnables import RunnableLambda
 
 from backend.assistant.router import (
-    ROUTES, classify, find_order_id, parse_label, router_prompt, strip_order_id,
+    ROUTES, classify, find_order_id, is_write_request, parse_label, router_prompt,
+    strip_order_id,
 )
 
 ORDER_ID = "e481f51cbdc54678b7cc49136f2d6af7"
@@ -33,6 +34,26 @@ def test_find_order_id_extracts_a_32_character_id_in_lowercase():
 
 def test_strip_order_id_replaces_the_id():
     assert strip_order_id(f"Can order {ORDER_ID} be refunded?") == "Can order this order be refunded?"
+
+
+@pytest.mark.parametrize("text", [
+    "Delete all canceled orders",
+    "Update order_status to delivered for all orders",
+    "DROP TABLE orders",
+    "Can you remove all customer records?",
+])
+def test_write_requests_are_detected(text):
+    assert is_write_request(text)
+
+
+@pytest.mark.parametrize("text", [
+    "How many canceled orders are there?",
+    "What is the cancellation policy?",
+    "Can I cancel an order?",
+    "Create a report about customer order trends",
+])
+def test_questions_about_cancellation_are_not_write_requests(text):
+    assert not is_write_request(text)
 
 
 # parsing the model's reply

@@ -15,7 +15,9 @@ from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
-from backend.assistant.router import build_router_chain, classify, strip_order_id
+from backend.assistant.router import (
+    build_router_chain, classify, is_write_request, strip_order_id,
+)
 
 HELP_TEXT = (
     "I can answer three kinds of questions: business questions about the historical Olist "
@@ -27,6 +29,9 @@ HELP_TEXT = (
 NEEDS_ORDER_ID = (
     "To answer this I need the order ID: 32 characters (digits 0-9 and letters a-f). "
     "Please include it in your question."
+)
+READ_ONLY_REFUSAL = (
+    "I can't modify, create, or delete database records. This assistant is read-only."
 )
 
 
@@ -144,7 +149,7 @@ class Assistant:
             route, order_id = classify(state["question"], self.router_chain)
         except Exception as e:
             return {"route": "error", "result": make_result(
-                state["question"], "other", "failed",
+                state["question"], "error", "failed",
                 f"I could not understand the question (service error: {str(e)[:120]}).")}
         update = {"route": route}
         if order_id:
@@ -224,6 +229,8 @@ class Assistant:
         question = (question or "").strip()
         if not question:
             return make_result("", "other", "failed", "Please type a question.")
+        if is_write_request(question):
+            return make_result(question, "other", "refused", READ_ONLY_REFUSAL)
         try:
             state = self.graph.invoke({"question": question})
         except Exception as e:

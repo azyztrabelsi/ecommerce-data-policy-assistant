@@ -186,6 +186,13 @@ def test_sql_prompt_reminds_the_model_of_the_kpi_rules():
     assert "KPI rules" in llm.prompts[0] and "minimum group size" in llm.prompts[0]
 
 
+def test_sql_prompt_distinguishes_delivery_duration_from_lateness():
+    agent, _, llm = make_agent([OK_ROWS], ["SELECT 1", "ok"])
+    agent.ask("Which orders arrived more than 7 days late?")
+    assert "days_after_estimate > 7" in llm.prompts[0]
+    assert "never delivery_days" in llm.prompts[0]
+
+
 def test_sql_prompt_asks_for_a_default_limit_on_ranking_questions():
     agent, _, llm = make_agent([OK_ROWS], ["SELECT 1", "ok"])
     agent.ask("Which sellers have the highest order volume?")
@@ -206,4 +213,5 @@ def test_the_explanation_can_be_switched_off():
     agent, _, llm = make_agent([OK_ROWS], ["SELECT COUNT(*) AS n FROM orders"], with_explanation=False)
     result = agent.ask("How many orders?")
     assert result["status"] == "ok" and result["rows"] == [[99441]]
-    assert len(llm.prompts) == 1          # only the SQL was generated    
+    assert len(llm.prompts) == 1          # only the SQL was generated
+    assert "row(s) returned" in result["answer"]

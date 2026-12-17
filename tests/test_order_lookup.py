@@ -80,6 +80,11 @@ def test_the_result_has_no_customer_identifier():
     assert "customer_state" in QUERY
 
 
+def test_order_lookup_uses_the_canonical_lateness_field():
+    assert "o.days_after_estimate" in QUERY
+    assert "order_delivered_customer_date::date - o.order_estimated_delivery_date::date" not in QUERY
+
+
 def test_an_unknown_id_is_reported(monkeypatch):
     use_fake_database(monkeypatch, row=None)
     result = lookup_order(ORDER_ID)
@@ -108,7 +113,22 @@ def _database_available():
         return False
 
 
-@pytest.mark.skipif(not _database_available(), reason="read-only database not reachable")
+def _lateness_column_available():
+    url = os.getenv("READONLY_DATABASE_URL")
+    if not url:
+        return False
+    try:
+        with psycopg.connect(url, connect_timeout=3) as conn:
+            conn.execute("SELECT days_after_estimate FROM v_order_summary LIMIT 0")
+        return True
+    except psycopg.Error:
+        return False
+
+
+@pytest.mark.skipif(
+    not _database_available() or not _lateness_column_available(),
+    reason="read-only database unavailable or schema has not been rebuilt for days_after_estimate",
+)
 def test_real_database_returns_a_known_order():
     with psycopg.connect(os.environ["READONLY_DATABASE_URL"]) as conn:
         order_id = conn.execute(

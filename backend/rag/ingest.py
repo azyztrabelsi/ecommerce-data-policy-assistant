@@ -14,6 +14,7 @@ Run from the project root:
     python backend/rag/ingest.py --rebuild  delete the collection, index everything again
 """
 import hashlib
+import json
 import os
 import re
 import sys
@@ -28,6 +29,8 @@ from langchain_qdrant import FastEmbedSparse, QdrantVectorStore, RetrievalMode
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from qdrant_client import QdrantClient
 from qdrant_client.models import FieldCondition, Filter, FilterSelector, MatchValue
+
+from backend.rag.document_manager import UPLOAD_DIR, read_uploaded_metadata
 
 load_dotenv()
 
@@ -177,13 +180,90 @@ def build_chunks(pages, meta, file_hash, source_file, splitter):
     return chunks, ids
 
 
-def load_policy(pdf_path, file_hash, splitter):
+def load_policy(pdf_path, file_hash, splitter, metadata_overrides=None):
     pages = PyPDFLoader(str(pdf_path)).load()
+    if not pages:
+        raise ValueError(f"No readable pages in {pdf_path.name}.")
     for page in pages:
         page.page_content = clean_text(page.page_content)
 
     meta = parse_header(pages[0].page_content, pdf_path.stem)
+    if metadata_overrides:
+        meta.update(metadata_overrides)
     return build_chunks(pages, meta, file_hash, str(pdf_path), splitter)
+
+
+def policy_pdfs():
+    """Return repository policies and app uploads in a stable order."""
+    return sorted(
+        [*PDF_DIR.glob("*.pdf"), *UPLOAD_DIR.glob("*.pdf")],
+        key=lambda path: (path.parent.as_posix(), path.name.lower()),
+    )
+
+
+def metadata_for_pdf(pdf_path):
+    if Path(pdf_path).parent.resolve() == UPLOAD_DIR.resolve():
+        return read_uploaded_metadata(pdf_path)
+    return None
+
+
+def index_policy_pdf(pdf_path, metadata_overrides=None, client=None,
+                     dense_embeddings=None, sparse_embeddings=None):
+    """Index one policy PDF, replacing older chunks for the same document ID."""
+    pdf_path = Path(pdf_path)
+    metadata_overrides = metadata_overrides or metadata_for_pdf(pdf_path)
+    file_hash = calculate_file_hash(pdf_path)
+    if metadata_overrides:
+        metadata_hash = json.dumps(metadata_overrides, sort_keys=True, ensure_ascii=False)
+        file_hash = hashlib.sha256(f"{file_hash}:{metadata_hash}".encode("utf-8")).hexdigest()
+
+    splitter = RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=80)
+    chunks, ids = load_policy(
+        pdf_path, file_hash, splitter, metadata_overrides=metadata_overrides
+    )
+    if not chunks:
+        raise ValueError(f"No policy sections found in {pdf_path.name}.")
+
+    required = ("document_id", "title", "category", "version", "source_label")
+    missing = [key for key in required if not chunks[0].metadata.get(key)]
+    if missing:
+        raise ValueError(f"{pdf_path.name} is missing policy metadata: {', '.join(missing)}.")
+
+    client = client or QdrantClient(url=QDRANT_URL)
+    document_id = chunks[0].metadata["document_id"]
+    indexed_hash = get_indexed_hash(client, document_id)
+    if indexed_hash == file_hash:
+        return {"status": "skipped", "document_id": document_id, "chunks": len(chunks)}
+
+    if indexed_hash is not None:
+        delete_document(client, document_id)
+
+    dense_embeddings = dense_embeddings or HuggingFaceEmbeddings(
+        model_name="sentence-transformers/all-MiniLM-L6-v2"
+    )
+    sparse_embeddings = sparse_embeddings or FastEmbedSparse(model_name="Qdrant/bm25")
+
+    if client.collection_exists(COLLECTION_NAME):
+        vector_store = QdrantVectorStore.from_existing_collection(
+            embedding=dense_embeddings,
+            sparse_embedding=sparse_embeddings,
+            retrieval_mode=RetrievalMode.HYBRID,
+            url=QDRANT_URL,
+            collection_name=COLLECTION_NAME,
+        )
+        vector_store.add_documents(chunks, ids=ids)
+    else:
+        QdrantVectorStore.from_documents(
+            documents=chunks,
+            embedding=dense_embeddings,
+            sparse_embedding=sparse_embeddings,
+            retrieval_mode=RetrievalMode.HYBRID,
+            url=QDRANT_URL,
+            collection_name=COLLECTION_NAME,
+            ids=ids,
+        )
+
+    return {"status": "indexed", "document_id": document_id, "chunks": len(chunks)}
 
 
 # 3. Main
@@ -195,8 +275,17 @@ def main():
     splitter = RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=80)
 
     if preview:
-        for pdf_path in sorted(PDF_DIR.glob("*.pdf")):
-            chunks, _ = load_policy(pdf_path, calculate_file_hash(pdf_path), splitter)
+        for pdf_path in policy_pdfs():
+            file_hash = calculate_file_hash(pdf_path)
+            overrides = metadata_for_pdf(pdf_path)
+            if overrides:
+                file_hash = hashlib.sha256(
+                    f"{file_hash}:{json.dumps(overrides, sort_keys=True, ensure_ascii=False)}"
+                    .encode("utf-8")
+                ).hexdigest()
+            chunks, _ = load_policy(
+                pdf_path, file_hash, splitter, metadata_overrides=overrides
+            )
             print(f"\n=== {pdf_path.name}: {len(chunks)} chunks")
             for c in chunks:
                 m = c.metadata
@@ -215,47 +304,19 @@ def main():
         client.delete_collection(COLLECTION_NAME)
         print(f"Deleted collection '{COLLECTION_NAME}'")
 
-    if client.collection_exists(collection_name=COLLECTION_NAME):
-        vector_store = QdrantVectorStore.from_existing_collection(
-            embedding=dense_embeddings,
-            sparse_embedding=sparse_embeddings,
-            retrieval_mode=RetrievalMode.HYBRID,
-            url=QDRANT_URL,
-            collection_name=COLLECTION_NAME,
+    for pdf_path in policy_pdfs():
+        overrides = metadata_for_pdf(pdf_path)
+        result = index_policy_pdf(
+            pdf_path,
+            metadata_overrides=overrides,
+            client=client,
+            dense_embeddings=dense_embeddings,
+            sparse_embeddings=sparse_embeddings,
         )
-    else:
-        vector_store = None
-
-    for pdf_path in sorted(PDF_DIR.glob("*.pdf")):
-        file_hash = calculate_file_hash(pdf_path)
-        chunks, ids = load_policy(pdf_path, file_hash, splitter)
-        document_id = chunks[0].metadata["document_id"]
-        version = chunks[0].metadata["version"]
-
-        indexed_hash = get_indexed_hash(client, document_id)
-
-        if indexed_hash == file_hash:
+        if result["status"] == "skipped":
             print(f"Skipping already indexed: {pdf_path.name}")
-            continue
-
-        if indexed_hash is not None:
-            delete_document(client, document_id)
-            print(f"Re-indexing updated document: {document_id}")
-
-        if vector_store:
-            vector_store.add_documents(chunks, ids=ids)
         else:
-            vector_store = QdrantVectorStore.from_documents(
-                documents=chunks,
-                embedding=dense_embeddings,
-                sparse_embedding=sparse_embeddings,
-                retrieval_mode=RetrievalMode.HYBRID,
-                url=QDRANT_URL,
-                collection_name=COLLECTION_NAME,
-                ids=ids,
-            )
-
-        print(f"Indexed {document_id} v{version}: {len(chunks)} chunks")
+            print(f"Indexed {result['document_id']}: {result['chunks']} chunks")
 
     print(f"\nTotal chunks in '{COLLECTION_NAME}': {client.count(COLLECTION_NAME).count}")
 

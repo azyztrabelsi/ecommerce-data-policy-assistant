@@ -50,15 +50,27 @@ sql_prompt = ChatPromptTemplate.from_template(
     using only the tables and views described in the schema below.
 
     Rules:
-    - Return only the SQL. No explanation and no markdown fences.
-    - Prefer the views (v_order_summary, v_item_sales, v_seller_performance) when they fit.
-    - Apply the KPI rules of the schema: which orders count as valid, customer_unique_id,
+- Return only the SQL. No explanation and no markdown fences.
+- Prefer the views (v_order_summary, v_item_sales, v_seller_performance) when they fit.
+- Apply the KPI rules of the schema: which orders count as valid, customer_unique_id,
       one review score per order, the minimum group size for averages and rates, and never
       add price, freight and payment values together.
-    - Use clear column aliases. For ranking questions (highest, lowest, top, best, most),
+- For valid-order sales, item, or order-summary questions on v_item_sales or
+      v_order_summary, include WHERE order_status NOT IN ('canceled', 'unavailable'). For
+      payment-only questions like credit card installments without a valid-order filter,
+      query order_payments directly.
+- For lateness, use v_order_summary.days_after_estimate (actual delivery date minus
+      estimated delivery date), never delivery_days (purchase to delivery). For a threshold
+      such as more than 7 days late, filter days_after_estimate > 7 and include delivered
+      orders with a delivery date.
+- Round monetary sums, percentages, and averages to 2 decimal places using ROUND(..., 2)
+      (or ROUND(..., 1) for average delivery days). Never use bare CAST(... AS DECIMAL)
+      without explicit precision and scale.
+- Use clear column aliases. For ranking questions (highest, lowest, top, best, most),
       add ORDER BY and LIMIT: use the number in the question, or 10 if none is given.
-    - If the question asks to change data (insert, update, delete, drop and so on), or
-      cannot be answered from this schema, reply with exactly one line:
+- If the question asks to change data (insert, update, delete, drop and so on), asks for
+      future forecasts/predictions beyond the historical dataset, or cannot be answered
+      from this schema, reply with exactly one line:
       UNANSWERABLE: <short reason>
 
     schema:
