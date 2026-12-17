@@ -1,6 +1,7 @@
 """Local Streamlit interface for the e-commerce data and policy assistant."""
-from pathlib import Path
+import re
 import sys
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -12,6 +13,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from backend.assistant.assistant import Assistant
 from backend.mcp_server.client import MCPToolClient
 from backend.rag.document_manager import UPLOAD_DIR, save_uploaded_pdf
+from backend.sql_agent.agent import SqlAgent
 
 POLICY_PDF_DIR = PROJECT_ROOT / "data" / "policies_pdf"
 UPLOAD_PDF_DIR = PROJECT_ROOT / UPLOAD_DIR
@@ -95,6 +97,94 @@ def _render_assistant():
                 _show_result(message["result"])
 
 
+def _render_bi():
+    st.subheader("Business Intelligence")
+    st.caption(
+        "Ask about historical Olist metrics. Queries are read-only; results include the "
+        "generated SQL and a chart when appropriate."
+    )
+
+    with st.form("bi_query_form"):
+        question = st.text_area(
+            "Business question",
+            placeholder="For example: What were the top 10 product categories by sales?",
+        )
+        submitted = st.form_submit_button("Run business query")
+
+    if submitted:
+        if not question.strip():
+            st.session_state["bi_result"] = None
+            st.error("Enter a business question.")
+        else:
+            try:
+                with MCPToolClient() as tools:
+                    result = SqlAgent(tools).ask(question.strip())
+                result["route"] = "sql"
+                st.session_state["bi_result"] = result
+            except (OSError, RuntimeError, ValueError) as error:
+                st.session_state["bi_result"] = {
+                    "route": "sql",
+                    "status": "failed",
+                    "answer": f"The business query could not run: {error}",
+                }
+
+    result = st.session_state.get("bi_result")
+    if result:
+        _show_result(result)
+    elif not submitted:
+        st.info("Enter a business question to explore the historical data.")
+
+
+def _render_customer_support():
+    st.subheader("Customer Support")
+    st.caption(
+        "Ask a policy question, or include an order ID to review order facts and the "
+        "applicable policy together."
+    )
+
+    with st.form("customer_support_form"):
+        order_id = st.text_input(
+            "Order ID (optional)",
+            placeholder="32 hexadecimal characters",
+        )
+        question = st.text_area(
+            "Customer question",
+            placeholder="For example: Is the freight refundable because the delivery was late?",
+        )
+        submitted = st.form_submit_button("Get support answer")
+
+    if submitted:
+        clean_order_id = order_id.strip()
+        if not question.strip():
+            st.session_state["support_result"] = None
+            st.error("Enter the customer's question.")
+        elif clean_order_id and not re.fullmatch(
+            r"[0-9a-f]{32}", clean_order_id, re.IGNORECASE
+        ):
+            st.session_state["support_result"] = None
+            st.error("Order IDs must contain exactly 32 hexadecimal characters.")
+        else:
+            support_question = question.strip()
+            if clean_order_id:
+                support_question = f"{support_question}\nOrder ID: {clean_order_id}"
+            try:
+                with MCPToolClient() as tools:
+                    result = Assistant(tools).ask(support_question)
+                st.session_state["support_result"] = result
+            except (OSError, RuntimeError, ValueError) as error:
+                st.session_state["support_result"] = {
+                    "route": "error",
+                    "status": "failed",
+                    "answer": f"The support assistant could not start: {error}",
+                }
+
+    result = st.session_state.get("support_result")
+    if result:
+        _show_result(result)
+    elif not submitted:
+        st.info("Enter a customer question to get started.")
+
+
 def _render_documents():
     st.subheader("Policy document management")
     st.caption(
@@ -157,8 +247,14 @@ def _render_documents():
         st.info("No policy PDFs are available locally yet.")
 
 
-assistant_tab, documents_tab = st.tabs(["Assistant", "Documents"])
+assistant_tab, bi_tab, support_tab, documents_tab = st.tabs(
+    ["Assistant", "Business Intelligence", "Customer Support", "Documents"]
+)
 with assistant_tab:
     _render_assistant()
+with bi_tab:
+    _render_bi()
+with support_tab:
+    _render_customer_support()
 with documents_tab:
     _render_documents()
