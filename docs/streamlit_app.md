@@ -1,27 +1,47 @@
-# Local web interface
+# Local web interfaces
 
-The Streamlit app provides an assistant chat and a policy-document upload page.
+The primary analytics and customer-support interface is the React dashboard in
+`frontend-react/`. The Streamlit app remains available as a fallback and provides the
+policy-document upload page.
 
-## Start the services
+## React dashboard
 
-Run these commands from the repository root:
+Install the API dependency and frontend packages once:
+
+```powershell
+python -m pip install -r requirements-api.txt
+npm --prefix frontend-react install
+```
+
+Start the services in separate terminals from the repository root:
 
 ```powershell
 docker compose up -d qdrant
 python -m backend.rag.ingest
+python -m uvicorn backend.api.app:app --host 127.0.0.1 --port 8000
+```
+
+```powershell
+npm --prefix frontend-react run dev
+```
+
+Open the Vite URL (normally `http://localhost:5173`). The local API is documented at
+`http://127.0.0.1:8000/docs`.
+
+The API and support chat need a Groq `GROQ_API_KEY` and the read-only database URL configured
+in `.env`. Policy retrieval also needs Qdrant running with the policies collection indexed.
+
+## Streamlit fallback and document management
+
+```powershell
 streamlit run frontend/app.py
 ```
 
-The chat needs a Groq `GROQ_API_KEY` and the read-only database URL configured in
-`.env`. `SQL_MODEL` is used by the SQL agent and, by default, the router and policy
-answer model. Set `ROUTER_MODEL` or `ANSWER_MODEL` only if you want to override
-those defaults. Policy retrieval and uploads also need Qdrant running. The app stores
-uploaded PDFs and their metadata under `data/policies_uploaded/`; that local upload
-directory is excluded from Git. Uploaded documents must be simulated capstone policies.
-
-The Documents tab validates the PDF and metadata, saves the file, and indexes it
-with the existing section-based ingestion pipeline. If indexing fails, the saved
-PDF remains available locally so it can be retried.
+The Streamlit app provides the original assistant and a Documents tab. The Documents tab
+validates the PDF and metadata, saves the file, and indexes it with the existing section-based
+ingestion pipeline. Uploaded PDFs and metadata stay under `data/policies_uploaded/`, which is
+excluded from Git. If indexing fails, the saved PDF remains available locally so it can be
+retried. Uploaded documents must be simulated capstone policies.
 
 ## Lateness field change
 
